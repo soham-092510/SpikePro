@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VolleyHeroes — Volleyball Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#7C3AED;--pl:#9D6FFF;--pd:#5B21B6;--pg:#7C3AED28;--pg2:#7C3AED14;
+  --bg:#07060f;--bg2:#0f0e1c;--bg3:#171528;--card:#110f20;--card2:#1c1930;
+  --bd:#252240;--bd2:#2e2a52;--tx:#f0eeff;--mu:#7a729e;--dm:#4a4570;
+  --ye:#FFCC00;--re:#FF4560;--gn:#00E096;--or:#FF7700;
+  --go:#FFAA00;--bl:#00CFFF;--pi:#7C3AED;
+  --ct:#1a3a6e;--ctl:rgba(255,255,255,.2);
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;min-height:100vh;padding-bottom:72px;overflow-x:hidden;}
+::selection{background:var(--pg2);}
+::-webkit-scrollbar{width:3px;height:3px;}::-webkit-scrollbar-thumb{background:var(--bd2);}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;position:sticky;top:0;z-index:300;}
+.logo{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:var(--pl);letter-spacing:2px;cursor:pointer;text-shadow:0 0 20px var(--pg);}
+.logo span{color:var(--tx);}
+.topbar-right{display:flex;align-items:center;gap:6px;}
+.icon-btn{background:none;border:none;color:var(--mu);cursor:pointer;padding:7px;border-radius:8px;font-size:20px;position:relative;transition:color .2s,background .2s;}
+.icon-btn:hover{color:var(--pl);background:var(--pg2);}
+.btn-create{background:var(--p);color:#fff;border:none;padding:7px 14px;border-radius:20px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bd);display:flex;z-index:300;height:62px;}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:var(--mu);font-size:9px;font-weight:600;padding:6px 0;letter-spacing:.3px;transition:color .2s;}
+.bnav-item.active{color:var(--pl);}
+.bnav-item svg{width:20px;height:20px;}
+.bnav-item.active svg{filter:drop-shadow(0 0 5px var(--pl));}
+
+/* SECTIONS */
+.section{display:none;padding:14px 16px;animation:fadeIn .2s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* COMMON */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;letter-spacing:1px;}
+.sec-sub{font-size:12px;color:var(--mu);margin-top:2px;}
+.divider{height:1px;background:var(--bd);margin:12px 0;}
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px 14px;margin-bottom:14px;}
+.search-bar input{background:none;border:none;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:14px;flex:1;outline:none;}
+.search-bar input::placeholder{color:var(--mu);}
+.filter-row{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px;scrollbar-width:none;}
+.filter-row::-webkit-scrollbar{display:none;}
+.chip{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--bd);color:var(--mu);background:var(--card);white-space:nowrap;transition:all .2s;}
+.chip.active{background:var(--pg2);color:var(--pl);border-color:var(--p);}
+
+/* BADGES */
+.live-dot{width:7px;height:7px;background:var(--re);border-radius:50%;animation:pulse 1.2s infinite;display:inline-block;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:#FF456018;color:var(--re);font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;letter-spacing:.5px;}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;}
+.badge-p{background:var(--pg2);color:var(--pl);}
+.badge-y{background:#FFCC0018;color:var(--ye);}
+.badge-r{background:#FF456018;color:var(--re);}
+.badge-b{background:#00CFFF18;color:var(--bl);}
+.badge-go{background:#FFAA0018;color:var(--go);}
+.badge-gn{background:#00E09618;color:var(--gn);}
+.ml-badge{background:linear-gradient(135deg,var(--pl),var(--bl));color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;}
+.access-badge{display:inline-flex;align-items:center;gap:4px;background:#FFCC0014;border:1px solid #FFCC0035;color:var(--ye);font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--pl);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:900;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* MATCH CARD */
+.match-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:border-color .2s,box-shadow .2s;}
+.match-card:hover{border-color:var(--p);box-shadow:0 0 20px var(--pg);}
+.match-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--bd);font-size:12px;color:var(--mu);}
+.match-body{padding:14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;}
+.team-side{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.team-logo{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;color:#fff;border:2px solid var(--bd2);}
+.team-name{font-size:13px;font-weight:600;text-align:center;line-height:1.2;}
+.score-center{text-align:center;}
+.score-sets{font-family:'Barlow Condensed',sans-serif;font-size:44px;font-weight:900;letter-spacing:4px;line-height:1;}
+.score-pts{font-size:12px;color:var(--pl);font-weight:700;margin-top:2px;}
+.score-set-detail{font-size:11px;color:var(--mu);margin-top:2px;}
+.win-prob-bar{display:flex;height:4px;border-radius:4px;overflow:hidden;margin:6px 0 2px;}
+.wpa{background:var(--pl);}
+.wpd{background:var(--bd2);}
+.wpb{background:var(--bl);}
+.prob-row{display:flex;justify-content:space-between;font-size:10px;color:var(--mu);}
+.match-footer{padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--bd);}
+.evt-chip{font-size:11px;background:var(--bg3);padding:2px 8px;border-radius:8px;color:var(--mu);display:flex;align-items:center;gap:4px;}
+
+/* CREATE BTNS */
+.create-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.create-btn{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;transition:all .2s;}
+.create-btn:hover{border-color:var(--p);background:var(--pg2);}
+.create-btn-icon{font-size:28px;margin-bottom:6px;}
+.create-btn-label{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:900;letter-spacing:.5px;color:var(--pl);}
+.create-btn-sub{font-size:11px;color:var(--mu);}
+
+/* NEWS */
+.news-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:border-color .2s;}
+.news-card:hover{border-color:var(--p);}
+.news-img{width:100%;height:140px;background:linear-gradient(135deg,#1a0a3a,var(--bg3));display:flex;align-items:center;justify-content:center;font-size:48px;}
+.news-trophy-img{width:100%;height:180px;background:linear-gradient(135deg,#1a0a3a,#0a0020);display:flex;align-items:center;justify-content:center;font-size:80px;position:relative;}
+.news-trophy-badge{position:absolute;top:10px;right:10px;background:var(--go);color:#000;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;padding:4px 10px;border-radius:8px;}
+.news-body{padding:12px 14px;}
+.news-tag{font-size:10px;font-weight:700;color:var(--pl);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;}
+.news-title{font-size:14px;font-weight:700;margin-bottom:4px;line-height:1.4;}
+.news-meta{font-size:11px;color:var(--mu);}
+
+/* MATCH DETAIL FULL */
+.match-detail-full{display:none;position:fixed;inset:0;z-index:400;background:var(--bg);overflow-y:auto;padding-bottom:80px;}
+.match-detail-full.open{display:block;animation:fadeIn .25s ease;}
+.match-detail-topbar{background:var(--bg2);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:0 16px;height:54px;position:sticky;top:0;z-index:10;}
+.match-detail-topbar button{background:none;border:none;color:var(--mu);cursor:pointer;font-size:22px;}
+
+/* SCORE HERO */
+.score-hero{background:linear-gradient(180deg,#0a0720 0%,var(--card) 100%);padding:16px 16px 12px;text-align:center;}
+.score-hero-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;}
+.hero-team{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.hero-logo{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:#fff;border:2px solid var(--bd2);}
+.hero-name{font-size:14px;font-weight:700;text-align:center;}
+.hero-score{font-family:'Barlow Condensed',sans-serif;font-size:54px;font-weight:900;letter-spacing:6px;line-height:1;}
+.hero-pts{font-size:22px;font-weight:900;color:var(--pl);letter-spacing:2px;margin-top:2px;}
+.hero-status{font-size:12px;font-weight:700;letter-spacing:1px;margin-top:4px;}
+.hero-status.live{color:var(--re);}
+.hero-status.ft{color:var(--mu);}
+
+/* SET HISTORY */
+.set-history{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none;}
+.set-box{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;text-align:center;min-width:60px;flex-shrink:0;}
+.set-box.current{border-color:var(--p);}
+.set-box.won-a{border-color:var(--pl);background:var(--pg2);}
+.set-label{font-size:10px;color:var(--mu);font-weight:700;margin-bottom:3px;}
+.set-score{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--tx);}
+
+/* DEUCE BANNER */
+.deuce-banner{background:linear-gradient(135deg,#FFCC0018,#FF770018);border:1px solid var(--ye);border-radius:10px;padding:10px 14px;text-align:center;margin:8px 16px;animation:glow-y 1s infinite alternate;}
+.deuce-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--ye);letter-spacing:1px;}
+.deuce-sub{font-size:12px;color:var(--ye);opacity:.8;}
+@keyframes glow-y{from{box-shadow:0 0 6px #FFCC0040}to{box-shadow:0 0 18px #FFCC0060}}
+
+/* DETAIL TABS */
+.detail-tabs{display:flex;gap:1px;background:var(--bg3);border-radius:10px;padding:3px;margin:10px 16px 0;overflow-x:auto;scrollbar-width:none;}
+.detail-tabs::-webkit-scrollbar{display:none;}
+.detail-tab{flex:1;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;color:var(--mu);text-align:center;white-space:nowrap;transition:all .2s;}
+.detail-tab.active{background:var(--card2);color:var(--pl);}
+
+/* SUMMARY TABS */
+.summary-tabs{display:flex;background:var(--bg3);border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none;padding:0 16px;}
+.summary-tabs::-webkit-scrollbar{display:none;}
+.stab{padding:10px 13px;font-size:11px;font-weight:700;color:var(--mu);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;letter-spacing:.5px;text-transform:uppercase;transition:all .2s;}
+.stab.active{color:var(--pl);border-color:var(--pl);}
+
+/* STAT COMPARE */
+.stat-compare-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:7px 16px;border-bottom:1px solid var(--bd);}
+.stat-compare-row:last-child{border-bottom:none;}
+.scr-va{text-align:right;font-weight:700;font-size:13px;color:var(--pl);}
+.scr-vb{text-align:left;font-weight:700;font-size:13px;color:var(--bl);}
+.scr-label{text-align:center;font-size:11px;color:var(--mu);font-weight:600;}
+.scr-bars{grid-column:1/-1;display:flex;gap:2px;height:4px;border-radius:3px;overflow:hidden;margin-top:3px;}
+.scr-bar-a{background:var(--pl);border-radius:3px 0 0 3px;}
+.scr-bar-b{background:var(--bl);border-radius:0 3px 3px 0;margin-left:auto;}
+
+/* COURT (LINEUP) */
+.court-wrap{padding:16px;}
+.court-container{background:linear-gradient(180deg,#0a2060,#1a3a8a);border-radius:10px;overflow:hidden;position:relative;width:100%;aspect-ratio:6/10;border:2px solid rgba(255,255,255,.15);}
+.court-lines{position:absolute;inset:0;}
+.c-token{position:absolute;transform:translate(-50%,-50%);cursor:pointer;z-index:10;text-align:center;}
+.c-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.4);transition:transform .2s;}
+.c-dot:hover{transform:scale(1.2);box-shadow:0 0 14px rgba(157,111,255,.5);}
+.c-pname{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;white-space:nowrap;background:rgba(0,0,0,.8);padding:1px 5px;border-radius:4px;color:#fff;}
+.c-rating-badge{position:absolute;top:-3px;right:-3px;background:var(--pl);color:#fff;font-size:8px;font-weight:800;border-radius:4px;padding:1px 3px;border:1px solid var(--bg);line-height:1.3;}
+
+/* SCORELINE CTRL */
+.scoreline-ctrl{background:var(--bg3);border:1px solid var(--bd2);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.sc-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.sc-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;}
+.sc-team{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.sc-score-ctrl{display:flex;align-items:center;gap:10px;}
+.sc-score-num{font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:var(--tx);min-width:54px;text-align:center;}
+.sc-btn{width:42px;height:42px;border-radius:10px;border:none;font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;user-select:none;}
+.sc-btn.p{background:var(--p);color:#fff;}
+.sc-btn.p:hover{background:var(--pl);}
+.sc-btn.m{background:#FF456018;color:var(--re);border:1px solid var(--re);}
+.sc-sep{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;color:var(--mu);}
+.set-ctrl{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:8px;}
+
+/* STAT EDIT */
+.stat-edit-panel{background:var(--card);border:1px solid var(--bd2);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+.sep-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;margin-bottom:12px;color:var(--pl);letter-spacing:.5px;}
+.stat-edit-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd);}
+.stat-edit-row:last-child{border-bottom:none;}
+.stat-edit-label{font-size:13px;font-weight:500;}
+.stat-edit-ctrl{display:flex;align-items:center;gap:8px;}
+.se-val{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:var(--pl);min-width:36px;text-align:center;}
+.se-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg3);color:var(--tx);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:all .2s;user-select:none;}
+.se-btn.p:hover{border-color:var(--pl);color:var(--pl);}
+.se-btn.m:hover{border-color:var(--re);color:var(--re);}
+
+/* EVT LOGGER */
+.evt-logger{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:14px;}
+.evt-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;}
+.evt-btn{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.evt-btn:hover{border-color:var(--p);background:var(--pg2);}
+.evt-btn-icon{font-size:22px;display:block;margin-bottom:3px;}
+.evt-btn-label{font-size:11px;color:var(--mu);font-weight:600;}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.lb-row:hover{border-color:var(--p);}
+.lb-rank{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--mu);width:28px;text-align:center;}
+.lb-rank.g{color:var(--go);}
+.lb-rank.s{color:#aaa;}
+.lb-rank.b{color:#cd7f32;}
+.lb-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:#fff;}
+.lb-info{flex:1;}
+.lb-name{font-size:13px;font-weight:700;}
+.lb-sub{font-size:11px;color:var(--mu);}
+.lb-score{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:var(--pl);}
+
+/* PLAYER GRID */
+.player-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
+.player-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:all .2s;}
+.player-card:hover{border-color:var(--p);box-shadow:0 0 14px var(--pg);}
+.player-avatar{width:50px;height:50px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#fff;position:relative;}
+.player-rating-badge{position:absolute;bottom:-4px;right:-4px;background:var(--pl);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px;border:2px solid var(--bg);}
+.player-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.player-pos{font-size:11px;color:var(--mu);}
+
+/* PERF TABLE */
+.perf-table{width:100%;border-collapse:collapse;font-size:12px;}
+.perf-table th{padding:8px 14px;color:var(--mu);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--bd);text-align:left;}
+.perf-table th:last-child{text-align:right;}
+.perf-table td{padding:8px 14px;border-bottom:1px solid var(--bd);}
+.perf-table tr{cursor:pointer;transition:background .15s;}
+.perf-table tr:hover{background:var(--bg3);}
+.pt-rating{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;text-align:right;}
+.rt-g{color:var(--gn);}
+.rt-y{color:var(--ye);}
+.rt-r{color:var(--re);}
+.rt-p{color:var(--pl);}
+
+/* TOURNAMENT CARD */
+.tourn-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:border-color .2s;}
+.tourn-card:hover{border-color:var(--p);}
+.tourn-banner{height:80px;display:flex;align-items:center;padding:0 14px;gap:12px;}
+.tourn-icon{font-size:36px;}
+.tourn-name{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;letter-spacing:.5px;}
+.tourn-meta{font-size:12px;color:var(--mu);}
+.tourn-footer{padding:8px 14px;border-top:1px solid var(--bd);display:flex;gap:8px;flex-wrap:wrap;}
+
+/* RULES */
+.rules-card{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+.rules-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--go);margin-bottom:6px;letter-spacing:.5px;}
+.rules-text{font-size:13px;color:var(--mu);line-height:1.6;}
+
+/* AWARDS */
+.award-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.award-icon{font-size:36px;}
+.award-info{flex:1;}
+.award-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;letter-spacing:.5px;color:var(--go);}
+.award-winner{font-size:14px;font-weight:700;margin-bottom:2px;}
+.award-stat{font-size:12px;color:var(--mu);}
+
+/* SIDE MENU */
+.side-menu{display:none;position:fixed;inset:0;z-index:500;}
+.side-menu.open{display:block;}
+.side-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);}
+.side-panel{position:absolute;right:0;top:0;bottom:0;width:280px;background:var(--bg2);border-left:1px solid var(--bd);overflow-y:auto;animation:slideIn .25s ease;}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+.side-head{padding:20px 16px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;}
+.side-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:#fff;}
+.side-username{font-size:16px;font-weight:700;}
+.side-code{font-size:12px;color:var(--mu);}
+.side-menu-item{display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--bd);}
+.side-menu-item:hover{background:var(--bg3);}
+.side-menu-icon{font-size:20px;width:24px;text-align:center;}
+.side-menu-label{font-size:14px;font-weight:500;}
+.side-menu-arrow{margin-left:auto;color:var(--mu);}
+.theme-row{display:flex;gap:8px;padding:14px 16px;}
+.theme-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .2s;}
+.theme-dot.active{border-color:var(--tx);transform:scale(1.15);}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;z-index:600;align-items:flex-end;}
+.modal.open{display:flex;}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);}
+.modal-sheet{position:relative;width:100%;max-height:90vh;background:var(--bg2);border-top-left-radius:20px;border-top-right-radius:20px;overflow-y:auto;padding-bottom:20px;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-handle{width:36px;height:4px;background:var(--bd2);border-radius:2px;margin:12px auto 16px;}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;padding:0 16px 14px;border-bottom:1px solid var(--bd);letter-spacing:.5px;}
+.modal-body{padding:14px 16px;}
+.form-field{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block;}
+.form-input{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--p);}
+.form-select{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;appearance:none;}
+.form-btn{width:100%;background:var(--p);color:#fff;border:none;border-radius:12px;padding:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.3px;transition:all .2s;margin-top:4px;}
+.form-btn:hover{background:var(--pl);}
+.form-btn.secondary{background:var(--bg3);color:var(--tx);border:1px solid var(--bd);}
+
+/* WIN PROB */
+.win-prob-full{padding:10px 16px;border-bottom:1px solid var(--bd);}
+.wpf-label{font-size:11px;color:var(--mu);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.wpf-bar{height:22px;border-radius:6px;overflow:hidden;display:flex;}
+.wpf-a{background:linear-gradient(90deg,var(--pd),var(--pl));display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:800;color:#fff;transition:width .5s;}
+.wpf-d{background:var(--bd2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mu);}
+.wpf-b{background:linear-gradient(90deg,var(--bl),#0a6f90);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:11px;font-weight:800;color:#000;transition:width .5s;}
+
+/* BRACKET */
+.bracket-grid{display:flex;gap:20px;overflow-x:auto;padding:10px 0;scrollbar-width:none;}
+.bracket-grid::-webkit-scrollbar{display:none;}
+.bracket-round{min-width:120px;}
+.bracket-round-title{font-size:11px;font-weight:700;color:var(--mu);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.bracket-match{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;margin-bottom:8px;overflow:hidden;}
+.bracket-team{padding:6px 10px;font-size:12px;font-weight:500;display:flex;justify-content:space-between;border-bottom:1px solid var(--bd);}
+.bracket-team:last-child{border-bottom:none;}
+.bracket-team .bs{font-weight:700;color:var(--pl);}
+
+/* SQUAD */
+.squad-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px;}
+.squad-num{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--mu);width:24px;}
+.squad-name{font-size:13px;font-weight:600;flex:1;}
+.squad-pos{font-size:11px;color:var(--mu);}
+.squad-cap{background:var(--go);color:#000;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">VOLLEY<span>HEROES</span></div>
+  <div class="topbar-right">
+    <button class="icon-btn" onclick="openModal('createModal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    </button>
+    <button class="icon-btn" onclick="openSideMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="8" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bnav-item active" onclick="showSection('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><rect x="9" y="14" width="6" height="7"/></svg>
+    HOME
+  </div>
+  <div class="bnav-item" onclick="showSection('tournaments',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M17 3H7l-2 7h14zM5 10c0 3.9 3.1 7 7 7s7-3.1 7-7"/></svg>
+    TOURNEYS
+  </div>
+  <div class="bnav-item" onclick="showSection('players',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    PLAYERS
+  </div>
+  <div class="bnav-item" onclick="showSection('leaderboard',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></svg>
+    BOARD
+  </div>
+  <div class="bnav-item" onclick="showSection('news',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a4 4 0 0 1-4-4V6"/><line x1="12" y1="6" x2="18" y2="6"/><line x1="12" y1="10" x2="18" y2="10"/><line x1="12" y1="14" x2="18" y2="14"/></svg>
+    NEWS
+  </div>
+</nav>
+
+<!-- ══════════════════════════════
+     HOME
+══════════════════════════════ -->
+<section class="section active" id="home">
+  <div class="create-btns">
+    <div class="create-btn" onclick="openModal('createTournModal')">
+      <div class="create-btn-icon">🏆</div>
+      <div class="create-btn-label">Tournament</div>
+      <div class="create-btn-sub">Official • Full stats</div>
+    </div>
+    <div class="create-btn" onclick="openModal('createFriendlyModal')">
+      <div class="create-btn-icon">🏐</div>
+      <div class="create-btn-label">Friendly</div>
+      <div class="create-btn-sub">Quick casual match</div>
+    </div>
+  </div>
+
+  <div class="sec-hdr">
+    <div><div class="sec-title">LIVE NOW</div><div class="sec-sub">Tap a match to view live</div></div>
+    <span class="live-badge"><span class="live-dot"></span> 2 LIVE</span>
+  </div>
+
+  <!-- Live Card 1 -->
+  <div class="match-card" onclick="openMatchDetail()">
+    <div class="match-hdr">
+      <span>🏆 Spoorthi VB Cup • SF</span>
+      <span class="live-badge"><span class="live-dot"></span> SET 3</span>
+    </div>
+    <div class="match-body">
+      <div class="team-side">
+        <div class="team-logo" style="background:linear-gradient(135deg,var(--p),var(--pd));">SA</div>
+        <div class="team-name">Spike Aces</div>
+      </div>
+      <div class="score-center">
+        <div class="score-sets">2 – 1</div>
+        <div class="score-pts">● 18 – 16</div>
+        <div class="score-set-detail">25-22 | 18-25 | 18-16</div>
+        <div class="win-prob-bar"><div class="wpa" style="width:65%"></div><div class="wpd" style="width:5%"></div><div class="wpb" style="width:30%"></div></div>
+        <div class="prob-row"><span style="color:var(--pl)">65%</span><span></span><span style="color:var(--bl)">30%</span></div>
+      </div>
+      <div class="team-side">
+        <div class="team-logo" style="background:linear-gradient(135deg,var(--bl),#006080);">NB</div>
+        <div class="team-name">Net Breakers</div>
+      </div>
+    </div>
+    <div class="match-footer">
+      <span class="evt-chip">⚡ Priya Ace 18'</span>
+      <span class="evt-chip">🏐 Ravi Block</span>
+      <span class="evt-chip">📊 xP 0.74</span>
+      <span style="font-size:10px;color:var(--ye);margin-left:auto;align-self:center;">⚠️ DEUCE ZONE</span>
+    </div>
+  </div>
+
+  <!-- Live Card 2 -->
+  <div class="match-card">
+    <div class="match-hdr"><span>⚡ GC VB League • Match 5</span><span class="live-badge"><span class="live-dot"></span> SET 2</span></div>
+    <div class="match-body">
+      <div class="team-side"><div class="team-logo" style="background:linear-gradient(135deg,var(--or),#a04000);">FT</div><div class="team-name">Fire Tornadoes</div></div>
+      <div class="score-center">
+        <div class="score-sets">1 – 0</div>
+        <div class="score-pts">● 11 – 9</div>
+        <div class="score-set-detail">26-24 | 11-9</div>
+        <div class="win-prob-bar"><div class="wpa" style="width:55%;background:var(--or)"></div><div class="wpd" style="width:8%"></div><div class="wpb" style="width:37%"></div></div>
+        <div class="prob-row"><span style="color:var(--or)">55%</span><span></span><span style="color:var(--bl)">37%</span></div>
+      </div>
+      <div class="team-side"><div class="team-logo" style="background:linear-gradient(135deg,var(--gn),#006040);">SM</div><div class="team-name">Sky Masters</div></div>
+    </div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div class="sec-hdr" style="margin-top:6px;">
+    <div class="sec-title">UPCOMING</div>
+    <span class="badge badge-b">2 Today</span>
+  </div>
+  <div class="match-card">
+    <div class="match-hdr"><span>🏆 Spoorthi VB Cup • Final</span><span class="badge badge-y">Today 5:30 PM</span></div>
+    <div class="match-body">
+      <div class="team-side"><div class="team-logo" style="background:linear-gradient(135deg,var(--p),var(--pd));">SA</div><div class="team-name">Spike Aces</div></div>
+      <div class="score-center"><div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--mu)">VS</div></div>
+      <div class="team-side"><div class="team-logo" style="background:linear-gradient(135deg,var(--or),#a04000);">FT</div><div class="team-name">Fire Tornadoes</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     TOURNAMENTS
+══════════════════════════════ -->
+<section class="section" id="tournaments">
+  <div class="sec-hdr"><div><div class="sec-title">TOURNAMENTS</div><div class="sec-sub">Volleyball competitions</div></div></div>
+  <div class="filter-row">
+    <div class="chip active">All</div><div class="chip">Live</div><div class="chip">Upcoming</div><div class="chip">Completed</div><div class="chip">My Tourneys</div>
+  </div>
+
+  <div class="tourn-card" onclick="openMatchDetail()">
+    <div class="tourn-banner" style="background:linear-gradient(135deg,#0a0020,#150a30);">
+      <div class="tourn-icon">🏆</div>
+      <div>
+        <div class="tourn-name">SPOORTHI VB CUP 2025</div>
+        <div class="tourn-meta">8 Teams • Best of 5 Sets • 25 pts/set</div>
+      </div>
+      <span class="live-badge" style="margin-left:auto;"><span class="live-dot"></span>LIVE</span>
+    </div>
+    <div style="padding:10px 14px;">
+      <div class="rules-card" style="margin-bottom:0;">
+        <div class="rules-name">📋 SPECIAL RULES</div>
+        <div class="rules-text">Standard volleyball rules apply. Best of 5 sets. Sets go to 25 (final set to 15). Deuce from 24-24.</div>
+      </div>
+    </div>
+    <div class="tourn-footer">
+      <span class="badge badge-p">Semi-Final</span>
+      <span class="badge badge-y">Sets to 25</span>
+      <span class="access-badge">👑 You're Head</span>
+    </div>
+  </div>
+
+  <div class="tourn-card">
+    <div class="tourn-banner" style="background:linear-gradient(135deg,#100a00,#200a00);">
+      <div class="tourn-icon">⚡</div>
+      <div>
+        <div class="tourn-name">GC VB LEAGUE 2025</div>
+        <div class="tourn-meta">6 Teams • League • Best of 3</div>
+      </div>
+      <span class="badge badge-b" style="margin-left:auto;">LIVE</span>
+    </div>
+    <div style="padding:10px 14px;">
+      <div class="rules-card" style="margin-bottom:0;"><div class="rules-name">📋 SPECIAL RULES</div><div class="rules-text">At least one girl must be on court at all times.</div></div>
+    </div>
+    <div class="tourn-footer"><span class="badge badge-b">League Round</span><span class="badge badge-y">Best of 3</span></div>
+  </div>
+
+  <!-- BRACKET -->
+  <div class="sec-hdr" style="margin-top:6px;"><div class="sec-title">BRACKET</div></div>
+  <div class="bracket-grid">
+    <div class="bracket-round">
+      <div class="bracket-round-title">Quarter Finals</div>
+      <div class="bracket-match"><div class="bracket-team"><span>Spike Aces</span><span class="bs">2</span></div><div class="bracket-team"><span>Fire Tornadoes</span><span>1</span></div></div>
+      <div class="bracket-match"><div class="bracket-team"><span>Net Breakers</span><span class="bs">2</span></div><div class="bracket-team"><span>Sky Masters</span><span>0</span></div></div>
+    </div>
+    <div class="bracket-round">
+      <div class="bracket-round-title">Semi Finals</div>
+      <div class="bracket-match"><div class="bracket-team"><span>Spike Aces</span><span class="bs">2</span></div><div class="bracket-team"><span>Net Breakers</span><span>-</span></div></div>
+    </div>
+    <div class="bracket-round">
+      <div class="bracket-round-title">Final</div>
+      <div class="bracket-match"><div class="bracket-team"><span>TBD</span><span>-</span></div><div class="bracket-team"><span>TBD</span><span>-</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     PLAYERS
+══════════════════════════════ -->
+<section class="section" id="players">
+  <div class="sec-hdr"><div><div class="sec-title">PLAYERS</div><div class="sec-sub">All players • ≥1 match played</div></div></div>
+  <div class="search-bar">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Search players, teams...">
+  </div>
+  <div class="filter-row">
+    <div class="chip active">All</div><div class="chip">Setter</div><div class="chip">Libero</div><div class="chip">Opposite</div><div class="chip">Outside</div><div class="chip">Faceoff</div>
+  </div>
+  <div class="player-grid">
+    <div class="player-card">
+      <div class="player-avatar" style="background:linear-gradient(135deg,var(--p),var(--pd));"><span>PR</span><div class="player-rating-badge">8.6</div></div>
+      <div class="player-name">Priya R.</div>
+      <div class="player-pos">Setter • Spike Aces</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--pl);">⚡ 5 Aces</div>
+    </div>
+    <div class="player-card">
+      <div class="player-avatar" style="background:linear-gradient(135deg,var(--bl),#006080);"><span>RK</span><div class="player-rating-badge">8.1</div></div>
+      <div class="player-name">Ravi K.</div>
+      <div class="player-pos">Outside • Net Breakers</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--gn);">🛡 8 Blocks</div>
+    </div>
+    <div class="player-card">
+      <div class="player-avatar" style="background:linear-gradient(135deg,var(--or),#a04000);"><span>SM</span><div class="player-rating-badge" style="background:var(--ye);color:#000;">7.7</div></div>
+      <div class="player-name">Sunita M.</div>
+      <div class="player-pos">Libero • Fire Tornadoes</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--bl);">🤸 15 Digs</div>
+    </div>
+    <div class="player-card">
+      <div class="player-avatar" style="background:linear-gradient(135deg,var(--gn),#006040);"><span>AJ</span><div class="player-rating-badge">7.9</div></div>
+      <div class="player-name">Arjun J.</div>
+      <div class="player-pos">Opposite • Sky Masters</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--pl);">⚡ 22 Pts</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     LEADERBOARD
+══════════════════════════════ -->
+<section class="section" id="leaderboard">
+  <div class="sec-hdr"><div class="sec-title">LEADERBOARD</div></div>
+  <div class="filter-row">
+    <div class="chip active">Rating</div><div class="chip">Points</div><div class="chip">Aces</div><div class="chip">Blocks</div><div class="chip">Digs</div>
+  </div>
+  <div class="lb-row">
+    <div class="lb-rank g">1</div>
+    <div class="lb-avatar" style="background:linear-gradient(135deg,var(--p),var(--pd));">PR</div>
+    <div class="lb-info"><div class="lb-name">Priya R.</div><div class="lb-sub">Setter • Spike Aces • 5 matches</div></div>
+    <div class="lb-score">8.6</div>
+  </div>
+  <div class="lb-row">
+    <div class="lb-rank s">2</div>
+    <div class="lb-avatar" style="background:linear-gradient(135deg,var(--bl),#006080);">RK</div>
+    <div class="lb-info"><div class="lb-name">Ravi K.</div><div class="lb-sub">Outside • Net Breakers • 5 matches</div></div>
+    <div class="lb-score">8.1</div>
+  </div>
+  <div class="lb-row">
+    <div class="lb-rank b">3</div>
+    <div class="lb-avatar" style="background:linear-gradient(135deg,var(--gn),#006040);">AJ</div>
+    <div class="lb-info"><div class="lb-name">Arjun J.</div><div class="lb-sub">Opposite • Sky Masters • 4 matches</div></div>
+    <div class="lb-score">7.9</div>
+  </div>
+  <div class="lb-row">
+    <div class="lb-rank">4</div>
+    <div class="lb-avatar" style="background:linear-gradient(135deg,var(--or),#a04000);">SM</div>
+    <div class="lb-info"><div class="lb-name">Sunita M.</div><div class="lb-sub">Libero • Fire Tornadoes • 5 matches</div></div>
+    <div class="lb-score">7.7</div>
+  </div>
+
+  <div class="sec-hdr" style="margin-top:14px;"><div class="sec-title">🏅 AWARDS</div></div>
+  <div class="award-card"><div class="award-icon">⚡</div><div class="award-info"><div class="award-title">ACE QUEEN</div><div class="award-winner">Priya R.</div><div class="award-stat">5 aces in tournament</div></div></div>
+  <div class="award-card"><div class="award-icon">🛡</div><div class="award-info"><div class="award-title">BLOCK KING</div><div class="award-winner">Ravi K.</div><div class="award-stat">8 blocks in tournament</div></div></div>
+  <div class="award-card"><div class="award-icon">🤸</div><div class="award-info"><div class="award-title">BEST LIBERO</div><div class="award-winner">Sunita M.</div><div class="award-stat">15 digs • 91% dig success</div></div></div>
+  <div class="award-card"><div class="award-icon">⭐</div><div class="award-info"><div class="award-title">TOURNAMENT MVP</div><div class="award-winner">Priya R.</div><div class="award-stat">Avg. rating 8.6</div></div></div>
+</section>
+
+<!-- ══════════════════════════════
+     NEWS
+══════════════════════════════ -->
+<section class="section" id="news">
+  <div class="sec-hdr"><div class="sec-title">NEWS & HIGHLIGHTS</div></div>
+  <div class="news-card">
+    <div class="news-trophy-img">🏆<div class="news-trophy-badge">CHAMPIONS</div></div>
+    <div class="news-body">
+      <div class="news-tag">🏐 Spoorthi VB Cup 2024 — Final</div>
+      <div class="news-title">Spike Aces dominate with 3–1 victory to claim the Spoorthi Cup!</div>
+      <div class="news-meta">2 days ago • By Tournament Head</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-go">🥇 Champions: Spike Aces</span>
+        <span class="badge badge-b">🥈 Runners-up: Net Breakers</span>
+      </div>
+      <div style="margin-top:10px;background:var(--bg3);border-radius:8px;padding:10px;font-size:13px;color:var(--mu);">🎊 Spike Aces won the title in dominant fashion. Priya R. was named Tournament MVP with an average rating of 8.6 and 5 aces.</div>
+    </div>
+  </div>
+  <div class="news-card">
+    <div class="news-img">📸</div>
+    <div class="news-body">
+      <div class="news-tag">🎯 Match Recap</div>
+      <div class="news-title">Thriller at GC League: Fire Tornadoes pip Sky Masters in deuce battle!</div>
+      <div class="news-meta">Yesterday</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     LIVE MATCH DETAIL
+══════════════════════════════ -->
+<div class="match-detail-full" id="matchDetail">
+  <div class="match-detail-topbar">
+    <button onclick="closeMatchDetail()">←</button>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;letter-spacing:.5px;">SPOORTHI VB CUP • SF</div>
+    <span class="live-badge" style="margin-left:auto;"><span class="live-dot"></span> SET 3</span>
+  </div>
+
+  <!-- SCORE HERO -->
+  <div class="score-hero">
+    <div class="score-hero-teams">
+      <div class="hero-team">
+        <div class="hero-logo" style="background:linear-gradient(135deg,var(--p),var(--pd));">SA</div>
+        <div class="hero-name">Spike Aces</div>
+      </div>
+      <div>
+        <div class="hero-score">2 – 1</div>
+        <div class="hero-pts">18 – 16</div>
+        <div class="hero-status live">● SET 3 LIVE</div>
+      </div>
+      <div class="hero-team">
+        <div class="hero-logo" style="background:linear-gradient(135deg,var(--bl),#006080);">NB</div>
+        <div class="hero-name">Net Breakers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SET HISTORY -->
+  <div class="set-history">
+    <div class="set-box won-a"><div class="set-label">SET 1</div><div class="set-score" style="color:var(--pl);">25-22</div></div>
+    <div class="set-box"><div class="set-label">SET 2</div><div class="set-score" style="color:var(--bl);">18-25</div></div>
+    <div class="set-box current"><div class="set-label">SET 3 ●</div><div class="set-score">18-16</div></div>
+    <div class="set-box"><div class="set-label">SET 4</div><div class="set-score" style="color:var(--mu);">—</div></div>
+    <div class="set-box"><div class="set-label">SET 5</div><div class="set-score" style="color:var(--mu);">—</div></div>
+  </div>
+
+  <!-- DEUCE BANNER -->
+  <div class="deuce-banner">
+    <div class="deuce-title">⚠️ DEUCE ZONE!</div>
+    <div class="deuce-sub">Score at 18-16 • Need 2-point lead to win set</div>
+  </div>
+
+  <!-- WIN PROBABILITY -->
+  <div class="win-prob-full">
+    <div class="wpf-label">WIN PROBABILITY <span class="ml-badge">AI</span></div>
+    <div class="wpf-bar">
+      <div class="wpf-a" style="width:65%">SA 65%</div>
+      <div class="wpf-d" style="width:5%"></div>
+      <div class="wpf-b" style="width:30%">30% NB</div>
+    </div>
+  </div>
+
+  <!-- DETAIL TABS -->
+  <div class="detail-tabs">
+    <div class="detail-tab active" onclick="showDetailTab('summary',this)">Summary</div>
+    <div class="detail-tab" onclick="showDetailTab('lineup',this)">Lineup</div>
+    <div class="detail-tab" onclick="showDetailTab('stats',this)">Stats</div>
+    <div class="detail-tab" onclick="showDetailTab('events',this)">Events</div>
+    <div class="detail-tab" onclick="showDetailTab('edit',this)">✏️ Edit</div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="dtab-summary" style="padding:10px 0;">
+    <div class="summary-tabs">
+      <div class="stab active">SUMMARY</div>
+      <div class="stab">ATTACK</div>
+      <div class="stab">SERVE</div>
+      <div class="stab">BLOCK</div>
+      <div class="stab">DIG</div>
+      <div class="stab">SET</div>
+    </div>
+    <div class="stat-compare-row"><div class="scr-va">2</div><div class="scr-label">Sets Won</div><div class="scr-vb">1</div><div class="scr-bars"><div class="scr-bar-a" style="width:67%"></div><div class="scr-bar-b" style="width:33%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">18</div><div class="scr-label">Current Set Pts</div><div class="scr-vb">16</div><div class="scr-bars"><div class="scr-bar-a" style="width:53%"></div><div class="scr-bar-b" style="width:47%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">68</div><div class="scr-label">Total Points</div><div class="scr-vb">63</div><div class="scr-bars"><div class="scr-bar-a" style="width:52%"></div><div class="scr-bar-b" style="width:48%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">5</div><div class="scr-label">Aces</div><div class="scr-vb">3</div><div class="scr-bars"><div class="scr-bar-a" style="width:63%"></div><div class="scr-bar-b" style="width:37%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">12</div><div class="scr-label">Kills (Spikes)</div><div class="scr-vb">10</div><div class="scr-bars"><div class="scr-bar-a" style="width:55%"></div><div class="scr-bar-b" style="width:45%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">8</div><div class="scr-label">Blocks</div><div class="scr-vb">5</div><div class="scr-bars"><div class="scr-bar-a" style="width:62%"></div><div class="scr-bar-b" style="width:38%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">91%</div><div class="scr-label">Receive %</div><div class="scr-vb">84%</div><div class="scr-bars"><div class="scr-bar-a" style="width:52%"></div><div class="scr-bar-b" style="width:48%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">3</div><div class="scr-label">Errors</div><div class="scr-vb">5</div><div class="scr-bars"><div class="scr-bar-a" style="width:37%"></div><div class="scr-bar-b" style="width:63%"></div></div></div>
+    <div class="stat-compare-row"><div class="scr-va">0.74</div><div class="scr-label">xP (Score Prob)</div><div class="scr-vb">0.61</div><div class="scr-bars"><div class="scr-bar-a" style="width:55%"></div><div class="scr-bar-b" style="width:45%"></div></div></div>
+  </div>
+
+  <!-- LINEUP -->
+  <div id="dtab-lineup" style="display:none;">
+    <div class="court-wrap">
+      <div class="court-container">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.2;" viewBox="0 0 240 400" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="220" height="380" fill="none" stroke="white" stroke-width="2"/>
+          <line x1="10" y1="200" x2="230" y2="200" stroke="white" stroke-width="3"/>
+          <line x1="10" y1="175" x2="230" y2="175" stroke="white" stroke-width="1" stroke-dasharray="5,5"/>
+          <line x1="10" y1="225" x2="230" y2="225" stroke="white" stroke-width="1" stroke-dasharray="5,5"/>
+          <rect x="70" y="150" width="100" height="100" fill="rgba(157,111,255,.1)" stroke="white" stroke-width="1"/>
+        </svg>
+        <!-- TEAM A (top) -->
+        <div class="c-token" style="left:20%;top:25%"><div class="c-dot" style="background:linear-gradient(135deg,var(--p),var(--pd));">OH</div><div class="c-pname">Dev</div><div class="c-rating-badge">7.5</div></div>
+        <div class="c-token" style="left:50%;top:20%"><div class="c-dot" style="background:linear-gradient(135deg,var(--p),var(--pd));">MB</div><div class="c-pname">Ravi</div><div class="c-rating-badge">8.1</div></div>
+        <div class="c-token" style="left:80%;top:25%"><div class="c-dot" style="background:linear-gradient(135deg,var(--p),var(--pd));">OP</div><div class="c-pname">Mohan</div><div class="c-rating-badge">7.8</div></div>
+        <div class="c-token" style="left:20%;top:40%"><div class="c-dot" style="background:linear-gradient(135deg,var(--p),var(--pd));">OH</div><div class="c-pname">Kiran</div><div class="c-rating-badge">7.2</div></div>
+        <div class="c-token" style="left:50%;top:40%"><div class="c-dot" style="background:linear-gradient(135deg,var(--pl),var(--p));">S</div><div class="c-pname">Priya</div><div class="c-rating-badge" style="background:var(--gn);">8.6</div></div>
+        <div class="c-token" style="left:80%;top:40%"><div class="c-dot" style="background:linear-gradient(135deg,#fff,#ccc);color:#000;">L</div><div class="c-pname">Anjali</div><div class="c-rating-badge">7.6</div></div>
+        <!-- NET -->
+        <div style="position:absolute;top:50%;left:0;right:0;height:3px;background:rgba(255,255,255,.5);z-index:5;"></div>
+        <!-- TEAM B (bottom) -->
+        <div class="c-token" style="left:20%;top:62%"><div class="c-dot" style="background:linear-gradient(135deg,var(--bl),#006080);">OH</div><div class="c-pname">Suresh</div><div class="c-rating-badge">6.9</div></div>
+        <div class="c-token" style="left:50%;top:58%"><div class="c-dot" style="background:linear-gradient(135deg,var(--bl),#006080);">MB</div><div class="c-pname">Vivek</div><div class="c-rating-badge">7.0</div></div>
+        <div class="c-token" style="left:80%;top:62%"><div class="c-dot" style="background:linear-gradient(135deg,var(--bl),#006080);">OP</div><div class="c-pname">Ajay</div><div class="c-rating-badge">7.3</div></div>
+        <div class="c-token" style="left:20%;top:75%"><div class="c-dot" style="background:linear-gradient(135deg,var(--bl),#006080);">OH</div><div class="c-pname">Rahul</div><div class="c-rating-badge">7.1</div></div>
+        <div class="c-token" style="left:50%;top:78%"><div class="c-dot" style="background:linear-gradient(135deg,var(--bl),#006080);">S</div><div class="c-pname">Nisha</div><div class="c-rating-badge">7.4</div></div>
+        <div class="c-token" style="left:80%;top:75%"><div class="c-dot" style="background:linear-gradient(135deg,#fff,#ccc);color:#000;">L</div><div class="c-pname">Kavita</div><div class="c-rating-badge">7.2</div></div>
+      </div>
+
+      <div style="margin-top:14px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Player Ratings</div>
+      <div style="overflow-x:auto;">
+        <table class="perf-table">
+          <thead><tr><th>POS</th><th>PLAYER</th><th>PTS</th><th>ACE</th><th class="r">MR</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--pl);">S</td><td style="font-weight:700;">Priya R.</td><td>12</td><td>5</td><td class="pt-rating rt-g">8.6</td></tr>
+            <tr><td>MB</td><td>Ravi K.</td><td>8</td><td>1</td><td class="pt-rating rt-p">8.1</td></tr>
+            <tr><td>OP</td><td>Mohan S.</td><td>10</td><td>2</td><td class="pt-rating rt-y">7.8</td></tr>
+            <tr><td>OH</td><td>Dev A.</td><td>6</td><td>1</td><td class="pt-rating rt-y">7.5</td></tr>
+            <tr><td style="color:#fff;">L</td><td>Anjali P.</td><td>0</td><td>0</td><td class="pt-rating rt-y">7.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <div id="dtab-events" style="display:none;padding:12px 16px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--mu);font-weight:700;">
+      <span>SET 3 LIVE</span>
+      <span style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;color:var(--pl);">18 – 16</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px;"><div style="font-size:16px;">⚡</div><div><strong>Priya R.</strong> — Ace (Spike Aces)</div><div style="margin-left:auto;font-size:10px;color:var(--mu);">Pt 18</div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px;"><div style="font-size:16px;">🏐</div><div><strong>Ravi K.</strong> — Block Point (Spike Aces)</div><div style="margin-left:auto;font-size:10px;color:var(--mu);">Pt 17</div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px;"><div style="font-size:16px;">⚡</div><div><strong>Nisha</strong> — Ace (Net Breakers)</div><div style="margin-left:auto;font-size:10px;color:var(--mu);">Pt 16</div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px;"><div style="font-size:16px;">❌</div><div><strong>Ajay</strong> — Spike Error (Net Breakers)</div><div style="margin-left:auto;font-size:10px;color:var(--re);">Pt 15</div></div>
+    <div style="margin-top:8px;background:var(--bg3);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--ye);font-weight:700;">⚠️ Deuce was reached at 24-24 in Set 1 — Spike Aces won 26-24</div>
+  </div>
+
+  <!-- STATS -->
+  <div id="dtab-stats" style="display:none;padding:16px;">
+    <div style="background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px;text-align:center;color:var(--mu);">Detailed player stats visible post-match</div>
+  </div>
+
+  <!-- EDIT (Tournament Head) -->
+  <div id="dtab-edit" style="display:none;padding:14px 16px;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+      <span class="access-badge">👑 Tournament Head</span>
+      <span style="font-size:12px;color:var(--mu);">Edit access active</span>
+    </div>
+
+    <!-- SCORELINE CTRL -->
+    <div class="scoreline-ctrl">
+      <div class="sc-title">🏐 CURRENT SET SCORE</div>
+      <div class="sc-teams">
+        <div class="sc-team">
+          <div style="font-size:12px;font-weight:700;color:var(--pl);">Spike Aces</div>
+          <div class="sc-score-ctrl">
+            <button class="sc-btn m" onclick="adjustScore('A',-1)">–</button>
+            <div class="sc-score-num" id="scoreA">18</div>
+            <button class="sc-btn p" onclick="adjustScore('A',1)">+</button>
+          </div>
+        </div>
+        <div class="sc-sep">:</div>
+        <div class="sc-team">
+          <div style="font-size:12px;font-weight:700;color:var(--bl);">Net Breakers</div>
+          <div class="sc-score-ctrl">
+            <button class="sc-btn m" onclick="adjustScore('B',-1)">–</button>
+            <div class="sc-score-num" id="scoreB">16</div>
+            <button class="sc-btn p" onclick="adjustScore('B',1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button style="background:var(--pg2);border:1px solid var(--p);color:var(--pl);border-radius:10px;padding:8px;font-weight:700;font-size:13px;cursor:pointer;" onclick="showToast('✅ Set ended — Spike Aces win!')">End Set (SA wins)</button>
+        <button style="background:#00CFFF14;border:1px solid var(--bl);color:var(--bl);border-radius:10px;padding:8px;font-weight:700;font-size:13px;cursor:pointer;" onclick="showToast('✅ Set ended — Net Breakers win!')">End Set (NB wins)</button>
+      </div>
+    </div>
+
+    <!-- SET SETTINGS -->
+    <div class="stat-edit-panel" style="margin-bottom:12px;">
+      <div class="sep-title">⚙️ MATCH SETTINGS</div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Points to win set</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('setpts',-1)">–</button><div class="se-val" id="setpts">25</div><button class="se-btn p" onclick="adj('setpts',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Final set points</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('finalpts',-1)">–</button><div class="se-val" id="finalpts">15</div><button class="se-btn p" onclick="adj('finalpts',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Sets to win match</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('setswin',-1)">–</button><div class="se-val" id="setswin">3</div><button class="se-btn p" onclick="adj('setswin',1)">+</button></div></div>
+    </div>
+
+    <!-- EVT LOGGER -->
+    <div class="evt-logger">
+      <div class="sep-title">LOG EVENT</div>
+      <div class="evt-btns">
+        <div class="evt-btn"><span class="evt-btn-icon">⚡</span><span class="evt-btn-label">Ace</span></div>
+        <div class="evt-btn"><span class="evt-btn-icon">🏐</span><span class="evt-btn-label">Block Pt</span></div>
+        <div class="evt-btn"><span class="evt-btn-icon">💥</span><span class="evt-btn-label">Kill Spike</span></div>
+        <div class="evt-btn"><span class="evt-btn-icon">🤸</span><span class="evt-btn-label">Proper Dig</span></div>
+        <div class="evt-btn"><span class="evt-btn-icon">🎯</span><span class="evt-btn-label">Supply Set</span></div>
+        <div class="evt-btn"><span class="evt-btn-icon">❌</span><span class="evt-btn-label">Error</span></div>
+      </div>
+    </div>
+
+    <!-- PLAYER STAT EDIT -->
+    <div class="stat-edit-panel">
+      <div class="sep-title">PLAYER STATS — Priya R.</div>
+      <div style="font-size:11px;color:var(--mu);margin-bottom:10px;">Tap +/– to update. Rating auto-calculated.</div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Points Scored ⚡</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('vstat-pts',-1)">–</button><div class="se-val" id="vstat-pts">12</div><button class="se-btn p" onclick="adj('vstat-pts',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Aces 🎯</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('vstat-ace',-1)">–</button><div class="se-val" id="vstat-ace">5</div><button class="se-btn p" onclick="adj('vstat-ace',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Blocks 🛡</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('vstat-blk',-1)">–</button><div class="se-val" id="vstat-blk">2</div><button class="se-btn p" onclick="adj('vstat-blk',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Proper Digs 🤸</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('vstat-dig',-1)">–</button><div class="se-val" id="vstat-dig">8</div><button class="se-btn p" onclick="adj('vstat-dig',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Proper Supply 🎯</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('vstat-sup',-1)">–</button><div class="se-val" id="vstat-sup">22</div><button class="se-btn p" onclick="adj('vstat-sup',1)">+</button></div></div>
+      <div class="stat-edit-row"><div class="stat-edit-label">Errors ❌</div><div class="stat-edit-ctrl"><button class="se-btn m" onclick="adj('vstat-err',-1)">–</button><div class="se-val" id="vstat-err">1</div><button class="se-btn p" onclick="adj('vstat-err',1)">+</button></div></div>
+      <div style="margin-top:10px;background:var(--pg2);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:700;">Auto-Calculated Rating</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--pl);" id="vAutoRating">8.6</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MODALS
+══════════════════════════════ -->
+<div class="modal" id="createModal">
+  <div class="modal-overlay" onclick="closeModal('createModal')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">CREATE NEW</div>
+    <div class="modal-body">
+      <div class="create-btns">
+        <div class="create-btn" onclick="closeModal('createModal');openModal('createTournModal')"><div class="create-btn-icon">🏆</div><div class="create-btn-label">Tournament</div><div class="create-btn-sub">Official with full stats</div></div>
+        <div class="create-btn" onclick="closeModal('createModal');openModal('createFriendlyModal')"><div class="create-btn-icon">🏐</div><div class="create-btn-label">Friendly</div><div class="create-btn-sub">Quick casual match</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="createTournModal">
+  <div class="modal-overlay" onclick="closeModal('createTournModal')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🏆 CREATE TOURNAMENT</div>
+    <div class="modal-body">
+      <div class="form-field"><label class="form-label">Tournament Name</label><input class="form-input" placeholder="e.g. GC Volleyball Cup 2025"></div>
+      <div class="form-field"><label class="form-label">Format</label><select class="form-select"><option>Knockout</option><option>League</option><option selected>League + Knockout</option></select></div>
+      <div class="form-field"><label class="form-label">Sets to Win Match</label><select class="form-select"><option>Best of 3 (first to 2)</option><option selected>Best of 5 (first to 3)</option></select></div>
+      <div class="form-field"><label class="form-label">Points per Set</label><select class="form-select"><option selected>25 (final set: 15)</option><option>21 (final set: 15)</option><option>15 (all sets)</option></select></div>
+      <div class="form-field"><label class="form-label">Number of Teams</label><select class="form-select"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></div>
+      <div class="form-field"><label class="form-label">Players per Team (Court)</label><select class="form-select"><option selected>6 players</option><option>4 players (mini)</option></select></div>
+      <div class="form-field"><label class="form-label">Libero Allowed?</label><select class="form-select"><option selected>Yes</option><option>No</option></select></div>
+      <div class="form-field"><label class="form-label">Special Rules (if any)</label><input class="form-input" placeholder="e.g. At least one girl must play"></div>
+      <button class="form-btn" onclick="closeModal('createTournModal');showToast('🏆 Tournament created!')">CREATE TOURNAMENT</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="createFriendlyModal">
+  <div class="modal-overlay" onclick="closeModal('createFriendlyModal')"></div>
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🏐 START FRIENDLY</div>
+    <div class="modal-body">
+      <div class="form-field"><label class="form-label">Team A Name</label><input class="form-input" placeholder="Your Team"></div>
+      <div class="form-field"><label class="form-label">Team B Name</label><input class="form-input" placeholder="Opponent Team"></div>
+      <div class="form-field"><label class="form-label">Sets to win</label><select class="form-select"><option selected>Best of 3</option><option>Best of 5</option><option>Single set</option></select></div>
+      <div class="form-field"><label class="form-label">Points per set</label><select class="form-select"><option selected>25</option><option>21</option><option>15</option></select></div>
+      <button class="form-btn" onclick="closeModal('createFriendlyModal');showToast('🏐 Friendly started!')">START MATCH!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDE MENU -->
+<div class="side-menu" id="sideMenu">
+  <div class="side-overlay" onclick="closeSideMenu()"></div>
+  <div class="side-panel">
+    <div class="side-head">
+      <div class="side-avatar">PR</div>
+      <div>
+        <div class="side-username">Priya Reddy</div>
+        <div class="side-code">Code: VH-3A8M</div>
+      </div>
+    </div>
+    <div class="side-menu-item"><span class="side-menu-icon">👤</span><span class="side-menu-label">My Performance</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">🏐</span><span class="side-menu-label">My Volleyball Stats</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item" onclick="closeSideMenu();openModal('createFriendlyModal')"><span class="side-menu-icon">🤝</span><span class="side-menu-label">Start Friendly</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item" onclick="closeSideMenu();openModal('createTournModal')"><span class="side-menu-icon">🏆</span><span class="side-menu-label">Create Tournament</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">📊</span><span class="side-menu-label">Leaderboard</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">🏅</span><span class="side-menu-label">Awards</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">🤝</span><span class="side-menu-label">Faceoff (Compare)</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">🏢</span><span class="side-menu-label">Association</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">🏐</span><span class="side-menu-label">Clubs</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">📱</span><span class="side-menu-label">Share the App</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">⭐</span><span class="side-menu-label">Rate Us</span><span class="side-menu-arrow">›</span></div>
+    <div class="side-menu-item"><span class="side-menu-icon">🔑</span><span class="side-menu-label">App Code (Web Login)</span><span class="side-menu-arrow">›</span></div>
+    <div style="padding:14px 16px;"><div style="font-size:11px;font-weight:700;color:var(--mu);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">Theme</div>
+    <div class="theme-row">
+      <div class="theme-dot active" style="background:#7C3AED;" title="Purple" onclick="showToast('Purple theme active')"></div>
+      <div class="theme-dot" style="background:#00E096;" title="Green" onclick="showToast('Green theme active')"></div>
+      <div class="theme-dot" style="background:#00CFFF;" title="Blue" onclick="showToast('Blue theme active')"></div>
+      <div class="theme-dot" style="background:#FF7700;" title="Orange" onclick="showToast('Orange theme active')"></div>
+      <div class="theme-dot" style="background:#FFCC00;" title="Gold" onclick="showToast('Gold theme active')"></div>
+    </div></div>
+    <div style="padding:0 16px 16px;"><div style="text-align:center;font-size:11px;color:var(--mu);">VolleyHeroes v2.0 • 🏐 GOAT Edition</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(el)el.classList.add('active');
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openSideMenu(){document.getElementById('sideMenu').classList.add('open');}
+function closeSideMenu(){document.getElementById('sideMenu').classList.remove('open');}
+function openMatchDetail(){document.getElementById('matchDetail').classList.add('open');}
+function closeMatchDetail(){document.getElementById('matchDetail').classList.remove('open');}
+function showDetailTab(id,el){
+  document.querySelectorAll('[id^="dtab-"]').forEach(t=>t.style.display='none');
+  document.querySelectorAll('.detail-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('dtab-'+id).style.display='';
+  el.classList.add('active');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function adjustScore(team,delta){
+  const id='score'+team;
+  const el=document.getElementById(id);
+  let v=parseInt(el.textContent)+delta;
+  if(v<0)v=0;
+  el.textContent=v;
+  checkDeuce();
+  showToast(delta>0?'🏐 Point added!':'🔄 Score corrected');
+}
+function checkDeuce(){
+  const a=parseInt(document.getElementById('scoreA').textContent);
+  const b=parseInt(document.getElementById('scoreB').textContent);
+  const banner=document.querySelector('.deuce-banner');
+  if(banner){
+    if(Math.min(a,b)>=24||(Math.min(a,b)>=14&&Math.max(a,b)>=15)){
+      banner.style.display='block';
+      if(a===b)banner.querySelector('.deuce-title').textContent='🔥 DEUCE! '+a+'-'+b;
+      else if(Math.abs(a-b)===1)banner.querySelector('.deuce-title').textContent='⚡ ADVANTAGE! '+(a>b?'Spike Aces':'Net Breakers');
+      else if(Math.abs(a-b)>=2){banner.style.display='none';}
+    }else{banner.style.display='none';}
+  }
+}
+function adj(id,delta){
+  const el=document.getElementById(id);
+  if(!el)return;
+  let v=parseInt(el.textContent)+delta;
+  v=Math.max(0,v);
+  el.textContent=v;
+  if(id.startsWith('vstat'))recalcVRating();
+}
+function recalcVRating(){
+  const pts=parseInt(document.getElementById('vstat-pts')?.textContent||0);
+  const ace=parseInt(document.getElementById('vstat-ace')?.textContent||0);
+  const blk=parseInt(document.getElementById('vstat-blk')?.textContent||0);
+  const dig=parseInt(document.getElementById('vstat-dig')?.textContent||0);
+  const sup=parseInt(document.getElementById('vstat-sup')?.textContent||0);
+  const err=parseInt(document.getElementById('vstat-err')?.textContent||0);
+  let r=6+pts*0.1+ace*0.2+blk*0.2+dig*0.05+sup*0.05-err*0.15;
+  r=Math.max(1,Math.min(10,r));
+  const el=document.getElementById('vAutoRating');
+  if(el)el.textContent=r.toFixed(1);
+}
+</script>
+</body>
+</html>
